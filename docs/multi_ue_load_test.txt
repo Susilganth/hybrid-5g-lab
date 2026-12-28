@@ -1,0 +1,30 @@
+=== Hybrid 5G Lab: Live Multi-UE Scaling & Phase Timing Results ===
+Date (UTC): 2026-12-28
+Core: Open5GS v2.8.0 (AMF/SMF/UPF/MongoDB/NRF/SCP/UDR/UDM/AUSF/PCF/BSF/NSSF)
+
+1. Ongoing Connected Duration (before burst test):
+- UERANSIM UE #1 (uesimtun0 10.46.0.2): ~13 minutes continuous (0.13% CPU, 1.8 MiB RAM)
+- OAI Virtual-SDR UE #2 (oaitun_ue1 10.46.0.3): ~4 minutes continuous (172.5% CPU, 290.5 MiB RAM)
+- OAI Virtual-SDR gNB (Frame.Slot 256.0 after wrap):
+  - dlsch_rounds 1412/0/0/0, dlsch_errors 0, BLER 0.000, MCS 28 (64-QAM), RSRP -43 dBm, CQI 15
+  - ulsch_rounds 7558/0/0/0, ulsch_errors 0, BLER 0.000, MCS 28 (64-QAM), SNR 17.4 dB
+  - CPU: 190.2% (~2 full cores), RAM: 583.5 MiB
+
+2. Phase 1 — Startup Registration Storm (+20 simultaneous UEs = 22 total on one 5GC):
+- 20/20 UEs registered & brought up uesimtun0..19 in 4.59 s (~4.36 UE registrations/sec end-to-end)
+- AMF: 56.22 MiB -> 57.25 MiB (+1.03 MiB for 20 UEs, ~53 KiB/UE!)
+- SMF: 33.71 MiB -> 34.41 MiB (+0.70 MiB for 20 sessions)
+- UPF: 25.27 MiB -> 25.57 MiB (+0.30 MiB for 20 tunnels)
+
+3. Phase 2 — Idle Steady-State (UE #1 -> UPF 10.46.0.1, 5 packets @ 200 ms):
+- 5/5 received, 0% loss, min/avg/max = 1.399 / 1.677 / 2.123 ms
+
+4. Phase 3 — Concurrent 20-UE Burst (20 parallel UEs x 15 packets @ 50 ms = 300 packets):
+- 300/300 received, 0.00% loss
+- Mean avg RTT: 1.58 ms | Max RTT across all 20 UEs: 3.90 ms
+- Core CPU remained near-idle (<1% per NF); bottleneck was NOT the 5G Core
+
+5. Phase 4 — Post-Peak Recovery (after tearing down burst container):
+- UERANSIM UE #1 -> UPF 10.46.0.1: 3/3 received, 0% loss, 1.642 / 2.099 / 2.398 ms
+- OAI Virtual-SDR UE #2 -> UPF 10.46.0.1: 3/3 received, 0% loss, 6.269 / 10.082 / 12.976 ms
+  (~8 ms extra RTT reflects real 5G NR TDD frame + HARQ + scheduling latency)
