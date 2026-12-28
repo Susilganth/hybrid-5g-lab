@@ -1,0 +1,30 @@
+=== Hybrid 5G Lab: Verified Live Virtual-SDR Test Results ===
+Date (UTC): 2026-12-28
+Host: Windows Docker Desktop (29.10.2) + WSL2 Linux 6.18 (sctp loaded)
+
+Stack Running Simultaneously (16 containers):
+- 5G Core: Open5GS v2.8.0 (MongoDB 6.0, NRF, SCP, UDR, UDM, AUSF, PCF, BSF, NSSF, AMF, SMF, UPF)
+- UE #1 (Protocol-plane): UERANSIM v3.3.0 (IMSI 999700000000001 -> uesimtun0 10.46.0.2)
+- UE #2 (Full L1 Virtual-SDR): OpenAirInterface 2026.w52 RFsimulator (IMSI 999700000000002 -> oaitun_ue1 10.46.0.3)
+
+Radio Profile (OAI Band n78 FR1):
+- Frequency: 3619.2 MHz (n78), ARFCN SSB 641280, PointA 640008
+- Bandwidth: 106 PRB (~40 MHz) @ 30 kHz SCS (numerology 1)
+- Transport: Complex I/Q samples over TCP socket (RFsimulator port 4043)
+
+Live gNB Layer-1 Telemetry (Frame.Slot 768.0):
+UE RNTI d0de PCI 0 CellID 12345679 CU-UE-ID 1 in-sync PH 48 dB PCMAX 19 dBm, average RSRP -43 (128 meas)
+UE d0de: CSI [CQI 15 RI 1 PMI (0,0)] SRS [UL-RI 1, TPMI 0]
+UE d0de: dlsch_rounds 150/0/0/0, dlsch_errors 0, pucch0_DTX 0 (SNR 21.3+1.3) RSSI -37.3, BLER 0.000 MCS (0) 28 (Qm 6) CCE fail 5
+UE d0de: ulsch_rounds 723/0/0/0, ulsch_errors 0, ulsch_DTX 0, BLER 0.000 MCS (0) 28 (Qm 6 deltaMCS 0) NPRB 5 SNR 17.0 (+2.0) RSSI -41.7 CCE fail 0
+UE d0de: LCID 1,2,4, goodput DL    0.01 UL    0.04 Mbps
+
+Live Virtual-SDR Data-Plane Test (OAI oaitun_ue1 -> gNB -> Open5GS UPF -> Internet):
+PING 8.8.8.8 (8.8.8.8) from 10.46.0.3 oaitun_ue1: 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=62 time=69.0 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=62 time=68.4 ms
+64 bytes from 8.8.8.8: icmp_seq=3 ttl=62 time=87.4 ms
+64 bytes from 8.8.8.8: icmp_seq=4 ttl=62 time=265 ms
+--- 8.8.8.8 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3004ms
+rtt min/avg/max/mdev = 68.420/122.338/264.517/82.438 ms

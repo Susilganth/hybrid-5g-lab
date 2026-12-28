@@ -1,0 +1,55 @@
+# Virtual-SDR Mode (OpenAirInterface 2026.w52 RFsimulator — FULL 5G NR Layer-1 PHY!)
+# Runs real 3GPP Band n78 (3.6192 GHz, 106 PRB = 40 MHz, 30 kHz SCS) OFDM/LDPC/HARQ
+# baseband over complex I/Q TCP sockets, attached to the live Open5GS 2.8.0 5GC.
+
+services:
+  oai-gnb:
+    image: oaisoftwarealliance/oai-gnb:2026.w52
+    container_name: h5g-oai-gnb
+    privileged: true
+    entrypoint:
+      - /opt/oai-gnb/bin/nr-softmodem
+      - -O
+      - /opt/oai-gnb/etc/gnb.conf
+      - --rfsim
+      - --gNBs.[0].min_rxtxtime
+      - "6"
+    volumes:
+      - ./configs/oai/gnb-rfsim.conf:/opt/oai-gnb/etc/gnb.conf:ro
+    networks:
+      h5g_net:
+        ipv4_address: 10.45.0.40
+
+  oai-ue:
+    image: oaisoftwarealliance/oai-nr-ue:2026.w52
+    container_name: h5g-oai-ue
+    depends_on: [oai-gnb]
+    privileged: true
+    cap_add: [NET_ADMIN]
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    entrypoint:
+      - /opt/oai-nr-ue/bin/nr-uesoftmodem
+      - -O
+      - /opt/oai-nr-ue/etc/ue.conf
+      - -r
+      - "106"
+      - --numerology
+      - "1"
+      - --band
+      - "78"
+      - -C
+      - "3619200000"
+      - --rfsim
+      - --rfsimulator.serveraddr
+      - "10.45.0.40"
+    volumes:
+      - ./configs/oai/ue-rfsim.conf:/opt/oai-nr-ue/etc/ue.conf:ro
+    networks:
+      h5g_net:
+        ipv4_address: 10.45.0.41
+
+networks:
+  h5g_net:
+    external: true
+    name: hybrid-5g-lab_h5g_net

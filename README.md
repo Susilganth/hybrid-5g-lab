@@ -68,6 +68,10 @@ docker exec h5g-ue ping -I uesimtun0 -c 4 8.8.8.8
 
 ## Verified Live Output (Mode A — Docker Desktop / WSL2)
 
+Both a **protocol-plane UE (`UERANSIM 3.3.0`)** and a **full Layer-1 Virtual-SDR UE (`OpenAirInterface 2026.w52 RFsimulator`, Band n78 3.6192 GHz / 106 PRB / 40 MHz)** ran **simultaneously** against the exact same live **`Open5GS 2.8.0` 5G Core** (16 containers active).
+
+### 1. UERANSIM 3.3.0 (`uesimtun0` — `10.46.0.2`)
+
 ```text
 [upf]  INFO: PFCP associated [10.45.0.16]:8805
 [sctp] info: SCTP connection established (10.45.0.10:38412)
@@ -80,7 +84,29 @@ PING 8.8.8.8 (8.8.8.8) from 10.46.0.2 uesimtun0: 56(84) bytes of data.
 4 packets transmitted, 4 received, 0% packet loss
 ```
 
-> Key fixes verified on `Open5GS 2.8.0` + `UERANSIM 3.3.0`: `user: "0:0"` on `upf`/`ue` for TUN/iptables creation, direct `nr-gnb`/`nr-ue` entrypoints, and `NumberInt(1)` for `ambr.downlink.value` / `ambr.uplink.value` in `scripts/provision_subscriber.js`.
+### 2. Full Layer-1 Virtual-SDR — OpenAirInterface `2026.w52` RFsimulator (`oaitun_ue1` — `10.46.0.3`)
+
+Runs full 3GPP 5G NR **OFDM, LDPC, PRACH, CSI-RS, SRS, HARQ, and 5G-AKA** over complex I/Q TCP samples (identical `nr-softmodem` binary used with Ettus USRP B210 hardware). Full captured log: [docs/virtual_sdr_results.txt](docs/virtual_sdr_results.txt).
+
+| Live Layer-1 Metric (`Frame.Slot 768.0`, `RNTI d0de`) | Measured Value |
+| --- | :---: |
+| **Band / Bandwidth** | `n78` (`3619.2 MHz`), `106 PRB` (`~40 MHz`, `30 kHz SCS`) |
+| **Average RSRP** | **`-43 dBm`** (`128` measurements) |
+| **CSI / RI / PMI** | **`CQI 15`, `RI 1`, `PMI (0,0)`** |
+| **DL HARQ / BLER / MCS** | **`150/0/0/0`**, `0` errors, **`BLER 0.000`**, **`MCS 28` (64-QAM)**, `PUCCH0 SNR 21.3 dB` |
+| **UL HARQ / BLER / MCS** | **`723/0/0/0`**, `0` errors, **`BLER 0.000`**, **`MCS 28` (64-QAM)**, `PUSCH SNR 17.0 dB` |
+| **Data-plane `ping 8.8.8.8`** | **`4/4 received (0% loss)`**, `min/avg/max = 68.4 / 122.3 / 264.5 ms` |
+
+To launch the Virtual-SDR profile locally (after `docker compose up -d`):
+
+```powershell
+docker cp scripts/provision_rfsim_subscriber.js h5g-mongo:/tmp/prov2.js
+docker exec h5g-mongo mongosh mongodb://10.45.0.5/open5gs /tmp/prov2.js
+docker compose -f docker-compose.rfsim.yml up -d
+docker exec h5g-oai-ue ping -I oaitun_ue1 -c 4 8.8.8.8
+```
+
+> Key fixes verified on `Open5GS 2.8.0` + `UERANSIM 3.3.0` + `OAI 2026.w52`: `user: "0:0"` on `upf`/`ue` for TUN/iptables creation, direct `nr-gnb`/`nr-ue` entrypoints, `NumberInt(1)` for `ambr.downlink.value` / `ambr.uplink.value` in `scripts/provision_subscriber.js`, and array `uicc0.pdu_sessions` syntax in `configs/oai/ue-rfsim.conf`.
 
 ---
 
