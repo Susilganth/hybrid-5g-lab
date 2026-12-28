@@ -1,0 +1,102 @@
+# hybrid-5g-lab
+
+**Real, WireGuard-ready Hybrid Cloud-5G Stack (`Open5GS 2.8.0` + `UERANSIM 3.3.0`) implementing the exact `Cloud 5GC (N2/N3)` split proven feasible in [oran-split-sim](https://github.com/Susilganth/oran-split-sim).**
+
+Run the **5G Core (`AMF/SMF/UPF/NRF/SCP/UDR/UDM/AUSF/PCF/BSF/NSSF` + MongoDB)** purely as software on an **online cloud VPS**, while keeping only the **gNB / SDR / phone UE** at your edge/lab over an encrypted **WireGuard tunnel** — *no raw I/Q over the internet, no public IP needed at the edge, and zero cloud changes when swapping UERANSIM for a real `srsRAN` + USRP B210 / PlutoSDR!*
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph CLOUD["Mode B: Online Cloud VPS (docker-compose.cloud.yml)"]
+        MONGO["MongoDB 6.0<br/>(Subscribers)"]
+        CORE["Open5GS 2.8.0 5GC<br/>NRF · SCP · UDR · UDM · AUSF<br/>PCF · BSF · NSSF · SMF"]
+        AMF["AMF<br/>10.45.0.10:38412/SCTP"]
+        UPF["UPF (ogstun NAT)<br/>10.45.0.11:2152/UDP"]
+        MONGO --- CORE --- AMF
+        CORE --- UPF
+    end
+
+    subgraph WG["Encrypted WireGuard Tunnel (UDP 51820)"]
+        TUN["N2 (NGAP/SCTP) & N3 (GTP-U/UDP)<br/>Latency-tolerant: ≤ 40 ms"]
+    end
+
+    subgraph EDGE["Edge / Lab Hardware (docker-compose.edge.yml)"]
+        GNB["UERANSIM gNB (or srsRAN + SDR)<br/>10.45.0.20"]
+        UE["UERANSIM NR-UE (or 5G Phone)<br/>uesimtun0 · 10.46.0.0/16"]
+        GNB --- UE
+    end
+
+    AMF <-->|"N2 / NGAP"| TUN
+    UPF <-->|"N3 / GTP-U"| TUN
+    TUN <--> GNB
+```
+
+> **Mode A (`docker-compose.yml`)** runs the exact same 3GPP stack on one local Docker bridge (`10.45.0.0/24`) for instant laptop testing before deploying to a cloud VPS.
+
+---
+
+## Quick Start — Mode A (Local End-to-End 5G SA Test)
+
+### Prerequisites
+- Docker Desktop running (Linux/WSL2 backend)
+- WSL2 / Linux kernel SCTP module enabled (Windows WSL2: `wsl -d Ubuntu -u root -e modprobe sctp`)
+
+### Run & Verify
+```powershell
+git clone https://github.com/Susilganth/hybrid-5g-lab.git
+cd hybrid-5g-lab
+Copy-Item .env.example .env
+
+# Start full 5G Core + gNB + UE stack
+docker compose up -d
+
+# Wait ~15 seconds for registration & PDU session, then inspect logs
+docker logs h5g-gnb --tail 15
+docker logs h5g-ue --tail 20
+
+# Verify live 5G data-plane tunnel (UE -> gNB -> UPF -> Internet)
+docker exec h5g-ue ip -4 addr show uesimtun0
+docker exec h5g-ue ping -I uesimtun0 -c 4 8.8.8.8
+```
+
+*(On Linux/WSL2, run `./scripts/verify_5g.sh`.)*
+
+---
+
+## Mode B — Real Online Cloud Server + Local Edge Hardware (WireGuard)
+
+1. **On any online cloud VPS** (e.g., Oracle Cloud Always-Free ARM/AMD, AWS EC2, GCP, Hetzner — Ubuntu 22.04/24.04):
+   - Open **only** `UDP 51820` (WireGuard) in the cloud firewall.
+   - Generate keys: `wg genkey | tee cloud.key | wg pubkey > cloud.pub`
+   - Copy `configs/wireguard/wg-cloud.conf.template` → `/etc/wireguard/wg0.conf`, fill in keys, run `sudo wg-quick up wg0`.
+   - Load SCTP & start the 5G Core:
+     ```bash
+     sudo modprobe sctp
+     docker compose -f docker-compose.cloud.yml up -d
+     ```
+2. **On your local edge PC / Raspberry Pi / SDR host** (works behind home NAT/CGNAT — zero port forwarding!):
+   - Generate keys: `wg genkey | tee edge.key | wg pubkey > edge.pub`
+   - Copy `configs/wireguard/wg-edge.conf.template` → `/etc/wireguard/wg0.conf`, fill in your VPS public IP & keys, run `sudo wg-quick up wg0`.
+   - Verify tunnel reachability to the online 5GC: `ping -c 3 10.45.0.10`
+   - Update `configs/ueransim/gnb.yaml` (`linkIp`, `ngapIp`, `gtpIp` → `10.99.0.2`) and `configs/ueransim/ue.yaml` (`gnbSearchList` → `10.99.0.2`), then run:
+     ```bash
+     docker compose -f docker-compose.edge.yml up -d
+     ```
+3. **Swap in real RF hardware anytime:**
+   - Replace `gnb` with **srsRAN Project** + **USRP B210 / BladeRF / PlutoSDR** (or connect a commercial small cell) pointing `amf.addr = 10.45.0.10` and `upf = 10.45.0.11` over `wg0`. **Zero changes required on the cloud 5GC.**
+
+---
+
+## Security Notes
+- `.env`, `*.key`, `wg-cloud.conf`, and `wg-edge.conf` are `.gitignore`d — **never commit real WireGuard private keys or physical SIM `K`/`OPc` credentials**.
+- Default `UE_IMSI=999700000000001` uses the standard public 3GPP test PLMN (`999/70`) lab vector only.
+
+## Related Project
+- [oran-split-sim](https://github.com/Susilganth/oran-split-sim) — Bandwidth, HARQ latency-cliff, and deployment feasibility simulator explaining why `Cloud 5GC (N2/N3)` works over the internet while `Option 7.2x / 8` require local fiber + PTP.
+
+## License
+
+MIT License — see [LICENSE](LICENSE).

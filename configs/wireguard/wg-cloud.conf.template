@@ -1,0 +1,14 @@
+# Copy to /etc/wireguard/wg0.conf on your ONLINE CLOUD VPS (mode 0600!)
+# Replace placeholders with keys generated via: wg genkey | tee private.key | wg pubkey > public.key
+[Interface]
+Address = 10.99.0.1/24
+ListenPort = 51820
+PrivateKey = <CLOUD_PRIVATE_KEY>
+# Route WireGuard edge traffic to the local Open5GS Docker bridge (10.45.0.0/24)
+PostUp = sysctl -w net.ipv4.ip_forward=1; iptables -A FORWARD -i wg0 -d 10.45.0.0/24 -j ACCEPT; iptables -A FORWARD -o wg0 -s 10.45.0.0/24 -j ACCEPT; iptables -t nat -A POSTROUTING -s 10.99.0.0/24 -d 10.45.0.0/24 -j MASQUERADE
+PostDown = iptables -D FORWARD -i wg0 -d 10.45.0.0/24 -j ACCEPT; iptables -D FORWARD -o wg0 -s 10.45.0.0/24 -j ACCEPT; iptables -t nat -D POSTROUTING -s 10.99.0.0/24 -d 10.45.0.0/24 -j MASQUERADE
+
+[Peer]
+# Local edge laptop / Raspberry Pi / SDR host (NO public IP needed!)
+PublicKey = <EDGE_PUBLIC_KEY>
+AllowedIPs = 10.99.0.2/32

@@ -1,0 +1,13 @@
+# Copy to /etc/wireguard/wg0.conf on your LOCAL EDGE PC / SDR HOST (mode 0600!)
+# Tip: Add this rule to keep NGAP (SCTP 38412) and GTP-U (UDP 2152) inside the tunnel.
+[Interface]
+Address = 10.99.0.2/24
+PrivateKey = <EDGE_PRIVATE_KEY>
+MTU = 1420
+
+[Peer]
+# Online Cloud VPS running Open5GS (docker-compose.cloud.yml)
+PublicKey = <CLOUD_PUBLIC_KEY>
+Endpoint = <CLOUD_VPS_PUBLIC_IP>:51820
+AllowedIPs = 10.99.0.1/32, 10.45.0.0/24
+PersistentKeepalive = 25

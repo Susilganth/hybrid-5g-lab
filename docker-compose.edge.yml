@@ -1,0 +1,26 @@
+# Mode B (EDGE SIDE): Run locally next to your SDR / USRP B210 / PlutoSDR / UE.
+# Connects to the online Cloud 5GC (AMF 10.45.0.10:38412/SCTP, UPF 10.45.0.11:2152/UDP)
+# over your encrypted WireGuard tunnel (wg0).
+#
+# To swap in a real SDR gNB (e.g. srsRAN Project + USRP B210), keep the exact same
+# AMF_ADDR=10.45.0.10 and UPF_ADDR=10.45.0.11 over WireGuard — zero cloud changes needed!
+
+services:
+  gnb:
+    image: gradiant/ueransim:3.3.0
+    container_name: h5g-edge-gnb
+    network_mode: host
+    command: nr-gnb -c /etc/ueransim/gnb.yaml
+    volumes:
+      - ./configs/ueransim/gnb.yaml:/etc/ueransim/gnb.yaml:ro
+
+  ue:
+    image: gradiant/ueransim:3.3.0
+    container_name: h5g-edge-ue
+    depends_on: [gnb]
+    network_mode: host
+    cap_add: [NET_ADMIN]
+    devices: ["/dev/net/tun:/dev/net/tun"]
+    command: nr-ue -c /etc/ueransim/ue.yaml
+    volumes:
+      - ./configs/ueransim/ue.yaml:/etc/ueransim/ue.yaml:ro

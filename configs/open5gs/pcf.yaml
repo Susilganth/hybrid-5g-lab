@@ -1,0 +1,18 @@
+logger:
+  level: info
+db_uri: mongodb://10.45.0.5/open5gs
+global:
+  max:
+    ue: 1024
+pcf:
+  sbi:
+    server:
+      - address: 10.45.0.13
+        port: 7777
+    client:
+      scp:
+        - uri: http://10.45.0.7:7777
+  metrics:
+    server:
+      - address: 10.45.0.13
+        port: 9090

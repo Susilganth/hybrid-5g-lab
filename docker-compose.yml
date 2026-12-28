@@ -1,0 +1,199 @@
+# Mode A: Complete local end-to-end 5G SA testbed (Open5GS 2.8.0 + UERANSIM 3.3.0)
+# Runs 5GC (NRF/SCP/AMF/SMF/UPF/AUSF/UDM/UDR/PCF/NSSF/BSF + MongoDB + WebUI) + gNB + UE
+# on a single Docker bridge network (10.45.0.0/24).
+
+services:
+  mongo:
+    image: mongo:6.0
+    container_name: h5g-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      h5g_net:
+        ipv4_address: 10.45.0.5
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  open5gs-init:
+    image: mongo:6.0
+    container_name: h5g-init-sub
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - h5g_net
+    environment:
+      UE_IMSI: ${UE_IMSI:-999700000000001}
+      UE_KEY: ${UE_KEY:-465B5CE8B199B49FAA5F0A2EE238A6BC}
+      UE_OPC: ${UE_OPC:-E8ED289DEBA952E4283B54E88E6183CA}
+      DNN: ${DNN:-internet}
+      SST: ${SST:-1}
+      SD: ${SD:-000001}
+    volumes:
+      - ./scripts/provision_subscriber.js:/provision_subscriber.js:ro
+    entrypoint: ["mongosh", "mongodb://10.45.0.5/open5gs", "/provision_subscriber.js"]
+    restart: "no"
+
+  nrf:
+    image: gradiant/open5gs:2.8.0
+    container_name: h5g-nrf
+    command: open5gs-nrfd -c /etc/open5gs/nrf.yaml
+    volumes:
+      - ./configs/open5gs/nrf.yaml:/etc/open5gs/nrf.yaml:ro
+    networks:
+      h5g_net:
+        ipv4_address: 10.45.0.6
+
+  scp:
+    image: gradiant/open5gs:2.8.0
+    container_name: h5g-scp
+    depends_on: [nrf]
+    command: open5gs-scpd -c /etc/open5gs/scp.yaml
+    volumes:
+      - ./configs/open5gs/scp.yaml:/etc/open5gs/scp.yaml:ro
+    networks:
+      h5g_net:
+        ipv4_address: 10.45.0.7
+
+  udr:
+    image: gradiant/open5gs:2.8.0
+    container_name: h5g-udr
+    depends_on: [mongo, scp]
+    command: open5gs-udrd -c /etc/open5gs/udr.yaml
+    volumes:
+      - ./configs/open5gs/udr.yaml:/etc/open5gs/udr.yaml:ro
+    networks:
+      h5g_net:
+        ipv4_address: 10.45.0.8
+
+  udm:
+    image: gradiant/open5gs:2.8.0
+    container_name: h5g-udm
+    depends_on: [scp]
+    command: open5gs-udmd -c /etc/open5gs/udm.yaml
+    volumes:
+      - ./configs/open5gs/udm.yaml:/etc/open5gs/udm.yaml:ro
+    networks:
+      h5g_net:
+        ipv4_address: 10.45.0.9
+
+  ausf:
+    image: gradiant/open5gs:2.8.0
+    container_name: h5g-ausf
+    depends_on: [scp]
+    command: open5gs-ausfd -c /etc/open5gs/ausf.yaml
+    volumes:
+      - ./configs/open5gs/ausf.yaml:/etc/open5gs/ausf.yaml:ro
+    networks:
+      h5g_net:
+        ipv4_address: 10.45.0.12
+
+  pcf:
+    image: gradiant/open5gs:2.8.0
+    container_name: h5g-pcf
+    depends_on: [mongo, scp]
+    command: open5gs-pcfd -c /etc/open5gs/pcf.yaml
+    volumes:
+      - ./configs/open5gs/pcf.yaml:/etc/open5gs/pcf.yaml:ro
+    networks:
+      h5g_net:
+        ipv4_address: 10.45.0.13
+
+  bsf:
+    image: gradiant/open5gs:2.8.0
+    container_name: h5g-bsf
+    depends_on: [scp]
+    command: open5gs-bsfd -c /etc/open5gs/bsf.yaml
+    volumes:
+      - ./configs/open5gs/bsf.yaml:/etc/open5gs/bsf.yaml:ro
+    networks:
+      h5g_net:
+        ipv4_address: 10.45.0.14
+
+  nssf:
+    image: gradiant/open5gs:2.8.0
+    container_name: h5g-nssf
+    depends_on: [scp]
+    command: open5gs-nssfd -c /etc/open5gs/nssf.yaml
+    volumes:
+      - ./configs/open5gs/nssf.yaml:/etc/open5gs/nssf.yaml:ro
+    networks:
+      h5g_net:
+        ipv4_address: 10.45.0.15
+
+  amf:
+    image: gradiant/open5gs:2.8.0
+    container_name: h5g-amf
+    depends_on: [scp, open5gs-init]
+    command: open5gs-amfd -c /etc/open5gs/amf.yaml
+    volumes:
+      - ./configs/open5gs/amf.yaml:/etc/open5gs/amf.yaml:ro
+    networks:
+      h5g_net:
+        ipv4_address: 10.45.0.10
+
+  smf:
+    image: gradiant/open5gs:2.8.0
+    container_name: h5g-smf
+    depends_on: [scp, upf]
+    command: open5gs-smfd -c /etc/open5gs/smf.yaml
+    volumes:
+      - ./configs/open5gs/smf.yaml:/etc/open5gs/smf.yaml:ro
+    networks:
+      h5g_net:
+        ipv4_address: 10.45.0.16
+
+  upf:
+    image: gradiant/open5gs:2.8.0
+    container_name: h5g-upf
+    cap_add: [NET_ADMIN]
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    sysctls:
+      - net.ipv4.ip_forward=1
+    command: sh -c "/scripts/upf_entrypoint.sh"
+    volumes:
+      - ./configs/open5gs/upf.yaml:/etc/open5gs/upf.yaml:ro
+      - ./scripts/upf_entrypoint.sh:/scripts/upf_entrypoint.sh:ro
+    networks:
+      h5g_net:
+        ipv4_address: 10.45.0.11
+
+  gnb:
+    image: gradiant/ueransim:3.3.0
+    container_name: h5g-gnb
+    depends_on: [amf, upf]
+    command: nr-gnb -c /etc/ueransim/gnb.yaml
+    volumes:
+      - ./configs/ueransim/gnb.yaml:/etc/ueransim/gnb.yaml:ro
+    networks:
+      h5g_net:
+        ipv4_address: 10.45.0.20
+
+  ue:
+    image: gradiant/ueransim:3.3.0
+    container_name: h5g-ue
+    depends_on: [gnb]
+    cap_add: [NET_ADMIN]
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    command: nr-ue -c /etc/ueransim/ue.yaml
+    volumes:
+      - ./configs/ueransim/ue.yaml:/etc/ueransim/ue.yaml:ro
+    networks:
+      h5g_net:
+        ipv4_address: 10.45.0.30
+
+networks:
+  h5g_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.45.0.0/24
+
+volumes:
+  mongo_data:
