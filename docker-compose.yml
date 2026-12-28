@@ -1,4 +1,4 @@
-# Mode A: Complete local end-to-end 5G SA testbed (Open5GS 2.8.0 + UERANSIM 3.3.0)
+﻿# Mode A: Complete local end-to-end 5G SA testbed (Open5GS 2.8.0 + UERANSIM 3.3.0)
 # Runs 5GC (NRF/SCP/AMF/SMF/UPF/AUSF/UDM/UDR/PCF/NSSF/BSF + MongoDB + WebUI) + gNB + UE
 # on a single Docker bridge network (10.45.0.0/24).
 
@@ -40,6 +40,7 @@ services:
 
   nrf:
     image: gradiant/open5gs:2.8.0
+    restart: unless-stopped
     container_name: h5g-nrf
     command: open5gs-nrfd -c /etc/open5gs/nrf.yaml
     volumes:
@@ -50,6 +51,7 @@ services:
 
   scp:
     image: gradiant/open5gs:2.8.0
+    restart: unless-stopped
     container_name: h5g-scp
     depends_on: [nrf]
     command: open5gs-scpd -c /etc/open5gs/scp.yaml
@@ -61,6 +63,7 @@ services:
 
   udr:
     image: gradiant/open5gs:2.8.0
+    restart: unless-stopped
     container_name: h5g-udr
     depends_on: [mongo, scp]
     command: open5gs-udrd -c /etc/open5gs/udr.yaml
@@ -72,6 +75,7 @@ services:
 
   udm:
     image: gradiant/open5gs:2.8.0
+    restart: unless-stopped
     container_name: h5g-udm
     depends_on: [scp]
     command: open5gs-udmd -c /etc/open5gs/udm.yaml
@@ -83,6 +87,7 @@ services:
 
   ausf:
     image: gradiant/open5gs:2.8.0
+    restart: unless-stopped
     container_name: h5g-ausf
     depends_on: [scp]
     command: open5gs-ausfd -c /etc/open5gs/ausf.yaml
@@ -94,6 +99,7 @@ services:
 
   pcf:
     image: gradiant/open5gs:2.8.0
+    restart: unless-stopped
     container_name: h5g-pcf
     depends_on: [mongo, scp]
     command: open5gs-pcfd -c /etc/open5gs/pcf.yaml
@@ -105,6 +111,7 @@ services:
 
   bsf:
     image: gradiant/open5gs:2.8.0
+    restart: unless-stopped
     container_name: h5g-bsf
     depends_on: [scp]
     command: open5gs-bsfd -c /etc/open5gs/bsf.yaml
@@ -116,6 +123,7 @@ services:
 
   nssf:
     image: gradiant/open5gs:2.8.0
+    restart: unless-stopped
     container_name: h5g-nssf
     depends_on: [scp]
     command: open5gs-nssfd -c /etc/open5gs/nssf.yaml
@@ -127,6 +135,7 @@ services:
 
   amf:
     image: gradiant/open5gs:2.8.0
+    restart: unless-stopped
     container_name: h5g-amf
     depends_on: [scp, open5gs-init]
     command: open5gs-amfd -c /etc/open5gs/amf.yaml
@@ -138,6 +147,7 @@ services:
 
   smf:
     image: gradiant/open5gs:2.8.0
+    restart: unless-stopped
     container_name: h5g-smf
     depends_on: [scp, upf]
     command: open5gs-smfd -c /etc/open5gs/smf.yaml
@@ -149,6 +159,7 @@ services:
 
   upf:
     image: gradiant/open5gs:2.8.0
+    restart: unless-stopped
     container_name: h5g-upf
     user: "0:0"
     cap_add: [NET_ADMIN]
@@ -166,6 +177,7 @@ services:
 
   gnb:
     image: gradiant/ueransim:3.3.0
+    restart: unless-stopped
     container_name: h5g-gnb
     depends_on: [amf, upf]
     entrypoint: ["nr-gnb", "-c", "/etc/ueransim/gnb.yaml"]
@@ -177,6 +189,7 @@ services:
 
   ue:
     image: gradiant/ueransim:3.3.0
+    restart: unless-stopped
     container_name: h5g-ue
     depends_on: [gnb]
     user: "0:0"

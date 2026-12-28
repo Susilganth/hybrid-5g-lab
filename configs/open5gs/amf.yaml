@@ -38,12 +38,15 @@ amf:
         - sst: 1
           sd: "000001"
   security:
-    integrity_order: [NIA2, NIA1, NIA0]
-    ciphering_order: [NEA0, NEA1, NEA2]
+    # Production hardened: enforce NIA2 integrity & NEA2 (AES-128-CTR) ciphering first;
+    # NEA0 (null/unencrypted) removed so user-plane/NAS traffic is encrypted over the air.
+    integrity_order: [NIA2, NIA1]
+    ciphering_order: [NEA2, NEA1]
   network_name:
     full: HybridCloud5G
     short: H5G
   amf_name: open5gs-amf0
+  relative_capacity: 100
   time:
     t3512:
       value: 540
