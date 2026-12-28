@@ -10,7 +10,7 @@ services:
     image: gradiant/ueransim:3.3.0
     container_name: h5g-edge-gnb
     network_mode: host
-    command: nr-gnb -c /etc/ueransim/gnb.yaml
+    entrypoint: ["nr-gnb", "-c", "/etc/ueransim/gnb.yaml"]
     volumes:
       - ./configs/ueransim/gnb.yaml:/etc/ueransim/gnb.yaml:ro
 
@@ -19,8 +19,9 @@ services:
     container_name: h5g-edge-ue
     depends_on: [gnb]
     network_mode: host
+    user: "0:0"
     cap_add: [NET_ADMIN]
     devices: ["/dev/net/tun:/dev/net/tun"]
-    command: nr-ue -c /etc/ueransim/ue.yaml
+    entrypoint: ["nr-ue", "-c", "/etc/ueransim/ue.yaml"]
     volumes:
       - ./configs/ueransim/ue.yaml:/etc/ueransim/ue.yaml:ro

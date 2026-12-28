@@ -25,11 +25,11 @@ db.subscribers.insertOne({
     op: null,
     opc: opc,
     amf: "8000",
-    sqn: NumberLong(0)
+    sqn: NumberLong("0")
   },
   ambr: {
-    downlink: { value: NumberLong(1), unit: NumberInt(3) },
-    uplink: { value: NumberLong(1), unit: NumberInt(3) }
+    downlink: { value: NumberInt(1), unit: NumberInt(3) },
+    uplink: { value: NumberInt(1), unit: NumberInt(3) }
   },
   slice: [
     {
@@ -49,8 +49,8 @@ db.subscribers.insertOne({
             }
           },
           ambr: {
-            downlink: { value: NumberLong(1), unit: NumberInt(3) },
-            uplink: { value: NumberLong(1), unit: NumberInt(3) }
+            downlink: { value: NumberInt(1), unit: NumberInt(3) },
+            uplink: { value: NumberInt(1), unit: NumberInt(3) }
           },
           pcc_rule: []
         }

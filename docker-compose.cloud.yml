@@ -102,6 +102,7 @@ services:
 
   upf:
     image: gradiant/open5gs:2.8.0
+    user: "0:0"
     cap_add: [NET_ADMIN]
     devices: ["/dev/net/tun:/dev/net/tun"]
     sysctls:

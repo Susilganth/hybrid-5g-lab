@@ -150,6 +150,7 @@ services:
   upf:
     image: gradiant/open5gs:2.8.0
     container_name: h5g-upf
+    user: "0:0"
     cap_add: [NET_ADMIN]
     devices:
       - /dev/net/tun:/dev/net/tun
@@ -167,7 +168,7 @@ services:
     image: gradiant/ueransim:3.3.0
     container_name: h5g-gnb
     depends_on: [amf, upf]
-    command: nr-gnb -c /etc/ueransim/gnb.yaml
+    entrypoint: ["nr-gnb", "-c", "/etc/ueransim/gnb.yaml"]
     volumes:
       - ./configs/ueransim/gnb.yaml:/etc/ueransim/gnb.yaml:ro
     networks:
@@ -178,10 +179,11 @@ services:
     image: gradiant/ueransim:3.3.0
     container_name: h5g-ue
     depends_on: [gnb]
+    user: "0:0"
     cap_add: [NET_ADMIN]
     devices:
       - /dev/net/tun:/dev/net/tun
-    command: nr-ue -c /etc/ueransim/ue.yaml
+    entrypoint: ["nr-ue", "-c", "/etc/ueransim/ue.yaml"]
     volumes:
       - ./configs/ueransim/ue.yaml:/etc/ueransim/ue.yaml:ro
     networks:

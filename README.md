@@ -66,6 +66,24 @@ docker exec h5g-ue ping -I uesimtun0 -c 4 8.8.8.8
 
 ---
 
+## Verified Live Output (Mode A — Docker Desktop / WSL2)
+
+```text
+[upf]  INFO: PFCP associated [10.45.0.16]:8805
+[sctp] info: SCTP connection established (10.45.0.10:38412)
+[ngap] info: NG Setup procedure is successful
+[nas]  info: Initial Registration is successful
+[nas]  info: PDU Session establishment is successful PSI[1]
+[app]  info: Connection setup for PDU session[1] is successful, TUN interface[uesimtun0, 10.46.0.2] is up.
+
+PING 8.8.8.8 (8.8.8.8) from 10.46.0.2 uesimtun0: 56(84) bytes of data.
+4 packets transmitted, 4 received, 0% packet loss
+```
+
+> Key fixes verified on `Open5GS 2.8.0` + `UERANSIM 3.3.0`: `user: "0:0"` on `upf`/`ue` for TUN/iptables creation, direct `nr-gnb`/`nr-ue` entrypoints, and `NumberInt(1)` for `ambr.downlink.value` / `ambr.uplink.value` in `scripts/provision_subscriber.js`.
+
+---
+
 ## Mode B — Real Online Cloud Server + Local Edge Hardware (WireGuard)
 
 1. **On any online cloud VPS** (e.g., Oracle Cloud Always-Free ARM/AMD, AWS EC2, GCP, Hetzner — Ubuntu 22.04/24.04):
