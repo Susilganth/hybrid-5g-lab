@@ -66,6 +66,19 @@ Injected symmetric one-way delay + normal jitter directly on `h5g-upf` `eth0` (*
 
 ![Live Cloud-5GC WAN-Delay Validation](wan_delay_validation.svg)
 
+### E2. Live `iperf3` TCP & UDP Goodput (`NEA2` AES-128-CTR Encrypted)
+
+Direct `ogstun (10.46.0.1)` ↔ `uesimtun0` / `oaitun_ue1` (`8 s` TCP, `6 s` UDP):
+
+| Stack | TCP DL (Mbps) | TCP UL (Mbps) | UDP DL Goodput / Jitter / Loss | UDP UL Goodput / Jitter / Loss |
+| --- | :---: | :---: | :---: | :---: |
+| **UERANSIM 3.3.0 (no L1 PHY)** | **`248.34`** | **`222.10`** | `50.00 Mbps` / `0.179 ms` / `0.39%` | `49.99 Mbps` / `0.135 ms` / `0.00%` |
+| **OAI `2026.w52` RFsim L1 (n78, 106 PRB)** | **`120.18`** | **`48.72`** | `20.00 Mbps` / `0.316 ms` / **`0.00%`** | `19.99 Mbps` / `0.626 ms` / **`0.00%`** |
+
+> Notice OAI's measured **`DL/UL ≈ 2.47×` ratio (`120.18` vs `48.72 Mbps`)** reflects the live 3GPP TDD slot pattern (`7 DL / 2 UL` slots). Ready-to-compile IEEEtran LaTeX tables exported directly from JSON: [docs/paper_tables.tex](paper_tables.tex).
+
+![5G SA Live iperf3 Goodput](throughput_goodput.svg)
+
 ### F. Live OAI `chanmod` AWGN & `Rayleigh1` Multipath Fading (Real Link Adaptation!)
 
 | Channel Profile (Band n78, 106 PRB) | Attached | `CQI` | `DL MCS` | `UL MCS` | `UL BLER` | `UL HARQ` Rounds | Mean RTT (`loss`) |

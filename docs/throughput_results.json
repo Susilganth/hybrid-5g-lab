@@ -1,0 +1,104 @@
+{
+  "ueransim_nea2": {
+    "tcp_dl": {
+      "goodput_mbps": 248.34,
+      "sent_mbps": 248.04,
+      "retransmits": 403,
+      "per_sec_mbps": [
+        228.31,
+        252.75,
+        265.3,
+        265.28,
+        267.38,
+        260.06,
+        235.92,
+        211.79
+      ]
+    },
+    "tcp_ul": {
+      "goodput_mbps": 222.1,
+      "sent_mbps": 224.16,
+      "retransmits": 242,
+      "per_sec_mbps": [
+        193.77,
+        246.42,
+        233.82,
+        210.75,
+        210.79,
+        220.2,
+        251.65,
+        225.91
+      ]
+    },
+    "udp_dl": {
+      "target_rate": "50M",
+      "goodput_mbps": 50.0,
+      "jitter_ms": 0.179,
+      "lost_pct": 0.39
+    },
+    "udp_ul": {
+      "target_rate": "50M",
+      "goodput_mbps": 49.99,
+      "jitter_ms": 0.135,
+      "lost_pct": 0
+    }
+  },
+  "oai_rfsim_nea2": {
+    "tcp_dl": {
+      "goodput_mbps": 120.18,
+      "sent_mbps": 122.89,
+      "retransmits": 121,
+      "per_sec_mbps": [
+        94.27,
+        101.71,
+        125.8,
+        144.73,
+        140.52,
+        141.52,
+        111.1,
+        100.73
+      ]
+    },
+    "tcp_ul": {
+      "goodput_mbps": 48.72,
+      "sent_mbps": 51.87,
+      "retransmits": 0,
+      "per_sec_mbps": [
+        66.01,
+        63.94,
+        46.12,
+        57.64,
+        45.12,
+        46.15,
+        46.14,
+        43.84
+      ]
+    },
+    "udp_dl": {
+      "target_rate": "20M",
+      "goodput_mbps": 20.0,
+      "jitter_ms": 0.316,
+      "lost_pct": 0
+    },
+    "udp_ul": {
+      "target_rate": "20M",
+      "goodput_mbps": 19.99,
+      "jitter_ms": 0.626,
+      "lost_pct": 0
+    }
+  },
+  "oai_gnb_mac_after_load": [
+    "UE RNTI 2f52 PCI 0 CellID 12345679 CU-UE-ID 1 in-sync PH 61 dB PCMAX 19 dBm, average RSRP -43 (128 meas)",
+    "UE 2f52: CSI [CQI 15 RI 1 PMI (0,0)] SRS [UL-RI 1, TPMI 0]",
+    "UE 2f52: dlsch_rounds 29755/0/0/0, dlsch_errors 0, pucch0_DTX 0 (SNR 21.0+1.0) RSSI -37.3, BLER 0.000 MCS (0) 28 (Qm 6) CCE fail 4",
+    "UE 2f52: ulsch_rounds 22493/0/0/0, ulsch_errors 0, ulsch_DTX 0, BLER 0.000 MCS (0) 28 (Qm 6 deltaMCS 0) NPRB 106 SNR 20.4 (+5.4) RSSI -41.6 CCE fail 0",
+    "UE 2f52: LCID 1,2,4, goodput DL    0.14 UL   16.75 Mbps",
+    "",
+    "\u001b[0m[NR_MAC] Frame.Slot 256.0",
+    "UE RNTI 2f52 PCI 0 CellID 12345679 CU-UE-ID 1 in-sync PH 61 dB PCMAX 19 dBm, average RSRP -43 (128 meas)",
+    "UE 2f52: CSI [CQI 15 RI 1 PMI (0,0)] SRS [UL-RI 1, TPMI 0]",
+    "UE 2f52: dlsch_rounds 29807/0/0/0, dlsch_errors 0, pucch0_DTX 0 (SNR 21.0+1.0) RSSI -37.3, BLER 0.000 MCS (0) 28 (Qm 6) CCE fail 4",
+    "UE 2f52: ulsch_rounds 22902/0/0/0, ulsch_errors 0, ulsch_DTX 0, BLER 0.000 MCS (0) 28 (Qm 6 deltaMCS 0) NPRB 106 SNR 19.5 (+4.5) RSSI -41.6 CCE fail 0",
+    "UE 2f52: LCID 1,2,4, goodput DL    0.12 UL   16.64 Mbps"
+  ]
+}

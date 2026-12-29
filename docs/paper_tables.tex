@@ -1,0 +1,52 @@
+% Auto-generated from live Hybrid 5G Lab JSON artifacts (zero manual transcription)
+% Requires: \usepackage{booktabs}
+
+\begin{table}[t]
+  \centering
+  \caption{Live 5G SA Latency CDF ($N=200$, NEA2 AES-128-CTR) and \texttt{iperf3} Goodput}
+  \label{tab:h5g_perf}
+  \begin{tabular}{lcccccc}
+    \toprule
+    Stack & Mean $\pm$ 95\% CI & p50 & p99 & TCP DL & TCP UL & UDP Jitter \\
+    \midrule
+    UERANSIM 3.3.0 & $1.61 \pm 0.05$ ms & 1.54 ms & 2.66 ms & 248.3 Mbps & 222.1 Mbps & 0.179 ms \\
+    OAI RFsim L1 (n78) & $10.94 \pm 0.30$ ms & 10.80 ms & 17.10 ms & 120.2 Mbps & 48.7 Mbps & 0.316 ms \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \caption{Cloud-5GC WAN-Delay Validation (\texttt{tc netem} on N3 GTP-U, $N=40$/pt)}
+  \label{tab:wan_validation}
+  \begin{tabular}{lccc}
+    \toprule
+    Transport Preset & OWD (ms) & UERANSIM RTT (loss) & OAI L1 RTT (loss) \\
+    \midrule
+    Local LAN (0 ms) & 0.0 & 1.7 (0.0\%) & 12.3 (0.0\%) \\
+    Campus Edge (0.5 ms) & 0.5 & 2.7 (0.0\%) & 12.3 (0.0\%) \\
+    Metro Edge (2 ms) & 2.0 & 5.9 (0.0\%) & 15.8 (0.0\%) \\
+    Home Fiber (8 ms) & 8.0 & 17.8 (0.0\%) & 26.4 (0.0\%) \\
+    Regional Cloud (12 ms) & 12.0 & 26.7 (0.0\%) & 34.8 (0.0\%) \\
+    Public VPS (22 ms) & 22.0 & 46.4 (0.0\%) & 53.5 (0.0\%) \\
+    LEO Satellite (38 ms) & 38.0 & 77.6 (0.0\%) & 86.5 (0.0\%) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \caption{OAI RFsimulator Link Adaptation Under AWGN and Rayleigh1 Fading (n78, 106 PRB)}
+  \label{tab:chanmod}
+  \begin{tabular}{lcccccc}
+    \toprule
+    Channel Profile & Attach & CQI & DL MCS & UL MCS & UL BLER & RTT (ms) \\
+    \midrule
+    Ideal (No chanmod) & Yes & 15 & 28 & 28 & 0.000 & 10.94 \\
+    AWGN (-20 dB noise) & Yes & 15 & 28 & 28 & 0.000 & 50.01 \\
+    AWGN (-6 dB noise) & Yes & --- & --- & --- & --- & 54.75 \\
+    Rayleigh1 (-8 dB noise) & Yes & 11 & 20 & 21 & 0.036 & 61.05 \\
+    AWGN (0 dB noise) & No & --- & --- & --- & --- & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
