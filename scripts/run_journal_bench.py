@@ -110,7 +110,7 @@ def _scaling_sweep(root: Path, sizes: list[int]) -> list[dict]:
         for _ in range(60):
             time.sleep(0.5)
             out = _run(["docker", "exec", "h5g-bench-ue", "ip", "-4", "-o", "addr", "show"])
-            up = len(re.findall(r"uesimtun\d+", out))
+            up = len(set(re.findall(r"uesimtun\d+", out)))
             if up >= n:
                 break
         elapsed = round(time.monotonic() - t0, 2)

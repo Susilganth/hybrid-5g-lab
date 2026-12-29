@@ -6,14 +6,48 @@ This note benchmarks `hybrid-5g-lab` (`Open5GS 2.8.0` + `UERANSIM 3.3.0` + `Open
 
 ## 1. Current Verified Measurements (All Live, Zero Mock Data)
 
+### A. Empirical Latency CDF (`N = 200` Probes Each, Both `NEA2` AES-128-CTR Encrypted)
+
+| Stack (`→ UPF 10.46.0.1`, 64 B) | `n` | Loss | Mean ± 95% CI | `p50` | `p90` | `p95` | `p99` | Max |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **UERANSIM 3.3.0 (no L1 PHY)** | `200` | `0.0%` | **`1.611 ± 0.053 ms`** | `1.54 ms` | `2.17 ms` | `2.27 ms` | **`2.66 ms`** | `3.48 ms` |
+| **OAI `2026.w52` RFsim L1 (n78, 106 PRB)** | `200` | `0.0%` | **`10.938 ± 0.299 ms`** | `10.80 ms` | `13.40 ms` | `14.70 ms` | **`17.10 ms`** | `19.60 ms` |
+
+> **Isolated L1 PHY + TDD + HARQ Overhead:** **`+9.33 ms` mean** (`+14.44 ms` at `p99`) over the exact same encrypted `Open5GS 2.8.0` core.
+
+![5G SA User-Plane RTT Empirical CDF](latency_cdf.svg)
+
+### B. Packet-Size Sweep (`64 → 1360 B`, `N = 60` Probes Each)
+
+| IP Packet Size (Bytes) | `64` | `256` | `512` | `1024` | `1360` |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| **UERANSIM Mean RTT (ms)** | `1.499` | `1.594` | `1.820` | `1.559` | `1.516` |
+| **OAI RFsim L1 Mean RTT (ms)** | `14.676` | `19.295` | `16.052` | `16.040` | `15.672` |
+
+![5G SA RTT vs Payload Packet Size](packet_size_latency.svg)
+
+### C. Multi-UE Control-Plane Scaling & OAI L1 Time-Series (`171` Snapshots)
+
+| Requested `N` UEs | Wall-Clock Attach Time (`s`) | AMF ΔRAM (`MiB`) | SMF ΔRAM (`MiB`) | UPF ΔRAM (`MiB`) |
+| :---: | :---: | :---: | :---: | :---: |
+| `1` | `1.11 s` | `+0.53` | `-0.05` | `+0.01` |
+| `5` | `1.06 s` | `-0.17` | `+0.67` | `+0.05` |
+| `10` | `1.15 s` | `+0.24` | `+0.41` | `+0.10` |
+| `20` | **`2.08 s`** | `+0.95` | `+1.33` | `+0.56` |
+
+*(Methodological note: in the first raw capture `docs/journal_metrics.json`, `ip -4 -o addr show` listed each `uesimtunX` name twice per line so the raw `registered` field double-counted; fixed to `set(...)` in `scripts/run_journal_bench.py`. Wall-clock attach times and RAM deltas are unaffected.)*
+
+![Open5GS 2.8.0 Control-Plane Registration Scaling](multi_ue_scaling.svg)
+
+![OAI Virtual-SDR Layer-1 SNR Time-Series](oai_l1_telemetry.svg)
+
+### D. Additional Baseline Measurements
+
 | Experiment | Metric | Measured Result | Source Artifact |
 | --- | --- | :---: | --- |
-| **UERANSIM 3.3.0 (`NEA2` + `NIA2`)** | `uesimtun0 → UPF` (3 pkts) | `1.89 / 2.18 / 2.60 ms` (`0%` loss) | [production_hardening_audit.txt](production_hardening_audit.txt) |
 | **OAI `2026.w52` RFsim L1 (`NEA2` + `NIA2`)** | `oaitun_ue1 → 8.8.8.8` (4 pkts) | `63.8 / 77.7 / 89.8 ms` (`0%` loss) | [production_hardening_audit.txt](production_hardening_audit.txt) |
-| **OAI RFsim L1 vs. UERANSIM RTT** | `→ UPF 10.46.0.1` (3 pkts) | `10.08 ms` vs `2.10 ms` (`~8 ms` L1 TDD+HARQ overhead) | [multi_ue_load_test.txt](multi_ue_load_test.txt) |
 | **OAI RFsim L1 Durability (~4 min)** | HARQ / BLER / MCS / RSRP | DL `1412/0/0/0`, UL `7558/0/0/0`, **`BLER 0.000`**, `MCS 28`, `-43 dBm` | [multi_ue_load_test.txt](multi_ue_load_test.txt) |
 | **Compute Footprint** | CPU / RAM per container | `AMF`: `0.00% / 56 MiB`, `OAI gNB`: **`190% / 584 MiB`**, `OAI UE`: **`172% / 291 MiB`** | [multi_ue_load_test.txt](multi_ue_load_test.txt) |
-| **20-UE Registration Storm (22 total)** | Attach + PDU time / AMF ΔRAM | **`4.59 s`** (`4.36 UE/s`), **`+1.03 MiB`** (`~53 KiB/UE`) | [multi_ue_load_test.txt](multi_ue_load_test.txt) |
 | **20-UE Concurrent Burst (300 pkts)** | Loss / Avg RTT / Max RTT | **`0.00%` loss**, **`1.58 ms`** avg, **`3.90 ms`** max | [multi_ue_load_test.txt](multi_ue_load_test.txt) |
 
 ---

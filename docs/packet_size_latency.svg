@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="440" viewBox="0 0 840 440" font-family="Inter, Segoe UI, Arial, sans-serif">
+<rect width="840" height="440" fill="#0d1117" rx="12"/>
+<text x="36" y="34" fill="#e6edf3" font-size="18" font-weight="700">5G SA RTT vs. Payload Packet Size (GTP-U + NEA2 + L1)</text>
+<text x="36" y="54" fill="#8b949e" font-size="12">N=60 probes per point | UERANSIM vs. OAI RFsimulator (40 MHz n78)</text>
+<rect x="74" y="82" width="732" height="296" fill="#161b22" stroke="#30363d"/>
+<line x1="74" y1="378.0" x2="806" y2="378.0" stroke="#30363d" stroke-dasharray="4 4"/>
+<text x="64" y="382.0" fill="#8b949e" font-size="10.5" text-anchor="end">1.3</text>
+<line x1="74" y1="318.8" x2="806" y2="318.8" stroke="#30363d" stroke-dasharray="4 4"/>
+<text x="64" y="322.8" fill="#8b949e" font-size="10.5" text-anchor="end">5.5</text>
+<line x1="74" y1="259.6" x2="806" y2="259.6" stroke="#30363d" stroke-dasharray="4 4"/>
+<text x="64" y="263.6" fill="#8b949e" font-size="10.5" text-anchor="end">9.6</text>
+<line x1="74" y1="200.4" x2="806" y2="200.4" stroke="#30363d" stroke-dasharray="4 4"/>
+<text x="64" y="204.4" fill="#8b949e" font-size="10.5" text-anchor="end">13.8</text>
+<line x1="74" y1="141.2" x2="806" y2="141.2" stroke="#30363d" stroke-dasharray="4 4"/>
+<text x="64" y="145.2" fill="#8b949e" font-size="10.5" text-anchor="end">18.0</text>
+<line x1="74" y1="82.0" x2="806" y2="82.0" stroke="#30363d" stroke-dasharray="4 4"/>
+<text x="64" y="86.0" fill="#8b949e" font-size="10.5" text-anchor="end">22.2</text>
+<line x1="74.0" y1="82" x2="74.0" y2="378" stroke="#30363d" stroke-dasharray="3 6"/>
+<text x="74.0" y="398" fill="#8b949e" font-size="10.5" text-anchor="middle">64</text>
+<line x1="182.4" y1="82" x2="182.4" y2="378" stroke="#30363d" stroke-dasharray="3 6"/>
+<text x="182.4" y="398" fill="#8b949e" font-size="10.5" text-anchor="middle">256</text>
+<line x1="327.0" y1="82" x2="327.0" y2="378" stroke="#30363d" stroke-dasharray="3 6"/>
+<text x="327.0" y="398" fill="#8b949e" font-size="10.5" text-anchor="middle">512</text>
+<line x1="616.2" y1="82" x2="616.2" y2="378" stroke="#30363d" stroke-dasharray="3 6"/>
+<text x="616.2" y="398" fill="#8b949e" font-size="10.5" text-anchor="middle">1024</text>
+<line x1="806.0" y1="82" x2="806.0" y2="378" stroke="#30363d" stroke-dasharray="3 6"/>
+<text x="806.0" y="398" fill="#8b949e" font-size="10.5" text-anchor="middle">1360</text>
+<polyline fill="none" stroke="#58a6ff" stroke-width="2.5" points="74.00,374.82 182.44,373.47 327.04,370.27 616.22,373.97 806.00,374.58"/>
+<circle cx="74.00" cy="374.82" r="3.8" fill="#58a6ff" stroke="#0d1117" stroke-width="1.2"/>
+<circle cx="182.44" cy="373.47" r="3.8" fill="#58a6ff" stroke="#0d1117" stroke-width="1.2"/>
+<circle cx="327.04" cy="370.27" r="3.8" fill="#58a6ff" stroke="#0d1117" stroke-width="1.2"/>
+<circle cx="616.22" cy="373.97" r="3.8" fill="#58a6ff" stroke="#0d1117" stroke-width="1.2"/>
+<circle cx="806.00" cy="374.58" r="3.8" fill="#58a6ff" stroke="#0d1117" stroke-width="1.2"/>
+<polyline fill="none" stroke="#3fb950" stroke-width="2.5" points="74.00,188.33 182.44,122.96 327.04,168.86 616.22,169.03 806.00,174.24"/>
+<circle cx="74.00" cy="188.33" r="3.8" fill="#3fb950" stroke="#0d1117" stroke-width="1.2"/>
+<circle cx="182.44" cy="122.96" r="3.8" fill="#3fb950" stroke="#0d1117" stroke-width="1.2"/>
+<circle cx="327.04" cy="168.86" r="3.8" fill="#3fb950" stroke="#0d1117" stroke-width="1.2"/>
+<circle cx="616.22" cy="169.03" r="3.8" fill="#3fb950" stroke="#0d1117" stroke-width="1.2"/>
+<circle cx="806.00" cy="174.24" r="3.8" fill="#3fb950" stroke="#0d1117" stroke-width="1.2"/>
+<rect x="88" y="94" width="251.0" height="54" fill="#0d1117" fill-opacity="0.9" stroke="#30363d" rx="6"/>
+<line x1="98" y1="108" x2="118" y2="108" stroke="#58a6ff" stroke-width="2.6"/>
+<text x="126" y="112" fill="#e6edf3" font-size="10.5">UERANSIM (no L1 PHY)</text>
+<line x1="98" y1="128" x2="118" y2="128" stroke="#3fb950" stroke-width="2.6"/>
+<text x="126" y="132" fill="#e6edf3" font-size="10.5">OAI RFsim L1 (OFDM/LDPC/HARQ)</text>
+<text x="440.0" y="422" fill="#e6edf3" font-size="12" font-weight="600" text-anchor="middle">IP Packet Size (Bytes)</text>
+<text x="22" y="230.0" fill="#e6edf3" font-size="12" font-weight="600" text-anchor="middle" transform="rotate(-90 22 230.0)">Mean RTT (ms)</text>
+</svg>
