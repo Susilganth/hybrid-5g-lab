@@ -1,0 +1,39 @@
+=== Hybrid 5G Lab: Live O-RAN FlexRIC Near-RT RIC & E2 Interface Results ===
+Date (UTC): 2026-12-29
+Components:
+- Near-RT RIC: oaisoftwarealliance/oai-flexric:develop (10.45.0.60, E2AP/SCTP 36421, E42 36422)
+- E2 Node (gNB): oaisoftwarealliance/oai-gnb:2026.w52 (10.45.0.40, nb_id=3585, MCC=999 MNC=70)
+- 5G Core: Open5GS v2.8.0 (NEA2 AES-128-CTR + NIA2 integrity)
+
+Registered E2 Service Models on Connected E2 Node 0:
+- ID 2:   ORAN-E2SM-KPM  (Key Performance Measurements)
+- ID 3:   ORAN-E2SM-RC   (RAN Control)
+- ID 4:   ORAN-E2SM-CCC  (Cell Configuration and Control, JSON-based encoding)
+- ID 142: MAC_STATS_V0
+- ID 143: RLC_STATS_V0
+- ID 144: PDCP_STATS_V0
+- ID 145: SLICE_STATS_V0
+- (Also loaded: ID 146 TC_STATS_V0, ID 148 GTP_STATS_V0)
+
+Live xapp_kpm_moni Output:
+[xApp]: E42 SETUP-REQUEST tx
+[xApp]: E42 SETUP-RESPONSE rx
+[xApp]: xApp ID = 7
+Connected E2 nodes = 1
+[xApp]: E42 RIC SUBSCRIPTION REQUEST tx RAN_FUNC_ID 2 RIC_REQ_ID 1
+[xApp]: SUBSCRIPTION RESPONSE rx
+[xApp]: Successfully subscribed to RAN_FUNC_ID 2
+[xApp]: E42 RIC SUBSCRIPTION REQUEST tx RAN_FUNC_ID 2 RIC_REQ_ID 2
+[xApp]: SUBSCRIPTION RESPONSE rx
+[xApp]: Successfully subscribed to RAN_FUNC_ID 2
+
+      1 KPM ind_msg latency = 8962 [us]
+CARR.PDSCHMCSDist[BinX=1][BinY=1][BinZ=28] = 750 [PDSCH_RBs]
+CARR.PUSCHMCSDist[BinX=1][BinY=0][BinZ=27] = 750 [PUSCH_RBs]
+CARR.PUSCHMCSDist[BinX=7][BinY=0][BinZ=27] = 3790 [PUSCH_RBs]
+L1M.SS-RSRP[BinX=26] = 750 [dBm]
+MR.NRScSSSINR[BinX=25] = 750 [dB]
+RRC.ConnMean = 0 []
+
+      2 KPM ind_msg latency = 7999 [us]
+CARR.PDSCHMCSDist[BinX=1][BinY=1][BinZ=28] = 770 [PDSCH_RBs]

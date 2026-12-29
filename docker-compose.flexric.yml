@@ -1,0 +1,17 @@
+# O-RAN Near-RT RIC (FlexRIC develop) connected to OAI gNB over E2AP/SCTP (port 36421)
+services:
+  flexric:
+    image: oaisoftwarealliance/oai-flexric:develop
+    container_name: h5g-flexric
+    restart: unless-stopped
+    entrypoint: ["/usr/local/bin/nearRT-RIC", "-c", "/usr/local/etc/flexric/flexric.conf"]
+    volumes:
+      - ./configs/flexric/flexric.conf:/usr/local/etc/flexric/flexric.conf:ro
+    networks:
+      h5g_net:
+        ipv4_address: 10.45.0.60
+
+networks:
+  h5g_net:
+    external: true
+    name: hybrid-5g-lab_h5g_net

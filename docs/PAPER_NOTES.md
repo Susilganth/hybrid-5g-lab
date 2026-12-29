@@ -91,6 +91,12 @@ Direct `ogstun (10.46.0.1)` ↔ `uesimtun0` / `oaitun_ue1` (`8 s` TCP, `6 s` UDP
 
 > **Key result:** Under live `Rayleigh1 (-8 dB)` multipath fading, OAI's closed-loop link adaptation dropped **`CQI 15 → 11`**, stepped down **`DL MCS 28 → 20` / `UL MCS 28 → 21`**, triggered **4 real Layer-1 HARQ retransmissions** (`UL BLER = 3.6%`), and maintained **`0.0%` IP packet loss** — whereas pushing noise to `0 dB` broke initial attach (true RF cliff).
 
+### G. Live O-RAN `E2` Interface + `FlexRIC` Near-RT RIC (`E2SM-KPM` xApp)
+
+Deployed `oaisoftwarealliance/oai-flexric:develop` (`10.45.0.60`, `E2AP/SCTP 36421`, `E42 36422`) connected directly to `h5g-oai-gnb` (`nb_id = 3585`). All **9 O-RAN E2 Service Models** loaded (`ID 2 KPM`, `ID 3 RC`, `ID 4 CCC`, `ID 142 MAC`, `ID 143 RLC`, `ID 144 PDCP`, `ID 145 SLICE`, `ID 146 TC`, `ID 148 GTP`). Full log: [flexric_e2_kpm_results.txt](flexric_e2_kpm_results.txt).
+
+- **Live `xapp_kpm_moni`:** `Connected E2 nodes = 1`, subscribed to `RAN_FUNC_ID 2` (`ORAN-E2SM-KPM`) with **`8.00–8.96 ms` indication latency** (`CARR.PDSCHMCSDist`, `CARR.PUSCHMCSDist`, `L1M.SS-RSRP`, `MR.NRScSSSINR`).
+
 ---
 
 ## 2. Tough IEEE Reviewer Gap Audit (Current Lab vs. Top-Tier Journal Papers)
