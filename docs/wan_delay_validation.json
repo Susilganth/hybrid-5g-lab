@@ -1,0 +1,172 @@
+{
+  "points": [
+    {
+      "label": "Local LAN (0 ms)",
+      "injected_owd_ms": 0.0,
+      "injected_rtt_ms": 0.0,
+      "jitter_ms": 0.0,
+      "ueransim": {
+        "n": 40,
+        "mean_ms": 1.71,
+        "ci95_ms": 0.15,
+        "p50_ms": 1.52,
+        "p95_ms": 2.56,
+        "p99_ms": 2.78,
+        "loss_pct": 0.0
+      },
+      "oai_rfsim": {
+        "n": 40,
+        "mean_ms": 12.26,
+        "ci95_ms": 0.88,
+        "p50_ms": 12.0,
+        "p95_ms": 17.0,
+        "p99_ms": 17.3,
+        "loss_pct": 0.0
+      }
+    },
+    {
+      "label": "Campus Edge (0.5 ms)",
+      "injected_owd_ms": 0.5,
+      "injected_rtt_ms": 1.0,
+      "jitter_ms": 0.05,
+      "ueransim": {
+        "n": 40,
+        "mean_ms": 2.66,
+        "ci95_ms": 0.11,
+        "p50_ms": 2.57,
+        "p95_ms": 3.2,
+        "p99_ms": 3.32,
+        "loss_pct": 0.0
+      },
+      "oai_rfsim": {
+        "n": 40,
+        "mean_ms": 12.29,
+        "ci95_ms": 0.78,
+        "p50_ms": 12.1,
+        "p95_ms": 15.7,
+        "p99_ms": 15.9,
+        "loss_pct": 0.0
+      }
+    },
+    {
+      "label": "Metro Edge (2 ms)",
+      "injected_owd_ms": 2.0,
+      "injected_rtt_ms": 4.0,
+      "jitter_ms": 0.3,
+      "ueransim": {
+        "n": 40,
+        "mean_ms": 5.94,
+        "ci95_ms": 0.25,
+        "p50_ms": 5.76,
+        "p95_ms": 7.5,
+        "p99_ms": 7.62,
+        "loss_pct": 0.0
+      },
+      "oai_rfsim": {
+        "n": 40,
+        "mean_ms": 15.79,
+        "ci95_ms": 0.54,
+        "p50_ms": 15.7,
+        "p95_ms": 18.4,
+        "p99_ms": 18.5,
+        "loss_pct": 0.0
+      }
+    },
+    {
+      "label": "Home Fiber (8 ms)",
+      "injected_owd_ms": 8.0,
+      "injected_rtt_ms": 16.0,
+      "jitter_ms": 1.2,
+      "ueransim": {
+        "n": 40,
+        "mean_ms": 17.83,
+        "ci95_ms": 0.75,
+        "p50_ms": 17.7,
+        "p95_ms": 21.2,
+        "p99_ms": 22.0,
+        "loss_pct": 0.0
+      },
+      "oai_rfsim": {
+        "n": 40,
+        "mean_ms": 26.43,
+        "ci95_ms": 0.92,
+        "p50_ms": 26.4,
+        "p95_ms": 31.4,
+        "p99_ms": 33.6,
+        "loss_pct": 0.0
+      }
+    },
+    {
+      "label": "Regional Cloud (12 ms)",
+      "injected_owd_ms": 12.0,
+      "injected_rtt_ms": 24.0,
+      "jitter_ms": 1.8,
+      "ueransim": {
+        "n": 40,
+        "mean_ms": 26.66,
+        "ci95_ms": 0.96,
+        "p50_ms": 26.1,
+        "p95_ms": 31.1,
+        "p99_ms": 33.2,
+        "loss_pct": 0.0
+      },
+      "oai_rfsim": {
+        "n": 40,
+        "mean_ms": 34.83,
+        "ci95_ms": 1.83,
+        "p50_ms": 35.9,
+        "p95_ms": 44.6,
+        "p99_ms": 47.2,
+        "loss_pct": 0.0
+      }
+    },
+    {
+      "label": "Public VPS (22 ms)",
+      "injected_owd_ms": 22.0,
+      "injected_rtt_ms": 44.0,
+      "jitter_ms": 3.0,
+      "ueransim": {
+        "n": 40,
+        "mean_ms": 46.44,
+        "ci95_ms": 2.14,
+        "p50_ms": 46.0,
+        "p95_ms": 58.5,
+        "p99_ms": 58.7,
+        "loss_pct": 0.0
+      },
+      "oai_rfsim": {
+        "n": 40,
+        "mean_ms": 53.49,
+        "ci95_ms": 2.03,
+        "p50_ms": 54.2,
+        "p95_ms": 60.6,
+        "p99_ms": 61.8,
+        "loss_pct": 0.0
+      }
+    },
+    {
+      "label": "LEO Satellite (38 ms)",
+      "injected_owd_ms": 38.0,
+      "injected_rtt_ms": 76.0,
+      "jitter_ms": 5.0,
+      "ueransim": {
+        "n": 40,
+        "mean_ms": 77.56,
+        "ci95_ms": 3.63,
+        "p50_ms": 77.3,
+        "p95_ms": 94.7,
+        "p99_ms": 97.4,
+        "loss_pct": 0.0
+      },
+      "oai_rfsim": {
+        "n": 40,
+        "mean_ms": 86.53,
+        "ci95_ms": 3.22,
+        "p50_ms": 85.5,
+        "p95_ms": 101.0,
+        "p99_ms": 102.0,
+        "loss_pct": 0.0
+      }
+    }
+  ]
+}

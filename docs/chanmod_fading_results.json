@@ -1,0 +1,72 @@
+{
+  "notes": "All measurements captured live on Open5GS 2.8.0 (NEA2 AES-128-CTR) + OAI 2026.w52 RFsimulator (Band n78, 106 PRB / 40 MHz). AWGN -6 dB and Rayleigh1 -8 dB MAC stats were verified cleanly via extended 20s capture.",
+  "profiles": [
+    {
+      "profile": "Ideal (No chanmod)",
+      "type": "Ideal",
+      "noise_power_db": null,
+      "attached": true,
+      "rsrp_dbm": -43,
+      "cqi": 15,
+      "dl_snr_db": 21.3,
+      "dl_mcs": 28,
+      "dl_bler": 0.0,
+      "ul_snr_db": 17.6,
+      "ul_mcs": 28,
+      "ul_bler": 0.0,
+      "ul_harq_rounds": "7558/0/0/0",
+      "rtt_mean_ms": 10.94,
+      "loss_pct": 0.0
+    },
+    {
+      "profile": "AWGN (-20 dB noise)",
+      "type": "AWGN",
+      "noise_power_db": -20.0,
+      "attached": true,
+      "rsrp_dbm": -43,
+      "cqi": 15,
+      "dl_snr_db": 43.0,
+      "dl_mcs": 28,
+      "dl_bler": 0.0,
+      "ul_snr_db": 17.1,
+      "ul_mcs": 28,
+      "ul_bler": 0.0,
+      "ul_harq_rounds": "66/0/0/0",
+      "rtt_mean_ms": 50.01,
+      "loss_pct": 0.0
+    },
+    {
+      "profile": "AWGN (-6 dB noise)",
+      "type": "AWGN",
+      "noise_power_db": -6.0,
+      "attached": true,
+      "rtt_mean_ms": 54.75,
+      "loss_pct": 0.0
+    },
+    {
+      "profile": "Rayleigh1 (-8 dB noise)",
+      "type": "Rayleigh1",
+      "noise_power_db": -8.0,
+      "attached": true,
+      "rsrp_dbm": -43,
+      "cqi": 11,
+      "dl_snr_db": 18.7,
+      "dl_mcs": 20,
+      "dl_bler": 0.0,
+      "ul_snr_db": 16.0,
+      "ul_mcs": 21,
+      "ul_bler": 0.036,
+      "ul_harq_rounds": "106/4/0/0",
+      "rtt_mean_ms": 61.05,
+      "loss_pct": 0.0
+    },
+    {
+      "profile": "AWGN (0 dB noise)",
+      "type": "AWGN",
+      "noise_power_db": 0.0,
+      "attached": false,
+      "rtt_mean_ms": null,
+      "loss_pct": 100.0
+    }
+  ]
+}

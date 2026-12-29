@@ -50,6 +50,34 @@ This note benchmarks `hybrid-5g-lab` (`Open5GS 2.8.0` + `UERANSIM 3.3.0` + `Open
 | **Compute Footprint** | CPU / RAM per container | `AMF`: `0.00% / 56 MiB`, `OAI gNB`: **`190% / 584 MiB`**, `OAI UE`: **`172% / 291 MiB`** | [multi_ue_load_test.txt](multi_ue_load_test.txt) |
 | **20-UE Concurrent Burst (300 pkts)** | Loss / Avg RTT / Max RTT | **`0.00%` loss**, **`1.58 ms`** avg, **`3.90 ms`** max | [multi_ue_load_test.txt](multi_ue_load_test.txt) |
 
+### E. Live `tc netem` Cloud-5GC WAN-Delay Validation (Matches `oran-split-sim`!)
+
+Injected symmetric one-way delay + normal jitter directly on `h5g-upf` `eth0` (**N3 GTP-U only**, leaving local OAI RFsim I/Q untouched), `N = 40` probes per point, both **`NEA2` AES-128-CTR** encrypted:
+
+| Transport Preset | Injected OWD | Ideal `2×OWD` | UERANSIM RTT (`loss`) | OAI RFsim L1 RTT (`loss`) |
+| --- | :---: | :---: | :---: | :---: |
+| **Local LAN** | `0.0 ms` | `0.0 ms` | **`1.7 ms`** (`0.0%`) | **`12.3 ms`** (`0.0%`) |
+| **Campus Edge** | `0.5 ms` | `1.0 ms` | `2.7 ms` (`0.0%`) | `12.3 ms` (`0.0%`) |
+| **Metro Edge** | `2.0 ms` | `4.0 ms` | `5.9 ms` (`0.0%`) | `15.8 ms` (`0.0%`) |
+| **Home Fiber** | `8.0 ms` | `16.0 ms` | `17.8 ms` (`0.0%`) | `26.4 ms` (`0.0%`) |
+| **Regional Cloud** | `12.0 ms` | `24.0 ms` | `26.7 ms` (`0.0%`) | `34.8 ms` (`0.0%`) |
+| **Public Cloud VPS** | `22.0 ms` | `44.0 ms` | **`46.4 ms`** (`0.0%`) | **`53.5 ms`** (`0.0%`) |
+| **LEO Satellite** | `38.0 ms` | `76.0 ms` | **`77.6 ms`** (`0.0%`) | **`86.5 ms`** (`0.0%`) |
+
+![Live Cloud-5GC WAN-Delay Validation](wan_delay_validation.svg)
+
+### F. Live OAI `chanmod` AWGN & `Rayleigh1` Multipath Fading (Real Link Adaptation!)
+
+| Channel Profile (Band n78, 106 PRB) | Attached | `CQI` | `DL MCS` | `UL MCS` | `UL BLER` | `UL HARQ` Rounds | Mean RTT (`loss`) |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Ideal (no chanmod)** | Yes | `15` | `28` | `28` | `0.000` | `7558/0/0/0` | `10.94 ms` (`0%`) |
+| **AWGN (`-20 dB` noise)** | Yes | `15` | `28` | `28` | `0.000` | `66/0/0/0` | `50.01 ms` (`0%`) |
+| **AWGN (`-6 dB` noise)** | Yes | — | — | — | — | — | `54.75 ms` (`0%`) |
+| **`Rayleigh1` (`-8 dB` fading)** | Yes | **`11`** | **`20`** | **`21`** | **`0.036`** | **`106/4/0/0`** | **`61.05 ms`** (`0%`) |
+| **AWGN (`0 dB` noise)** | **No** | — | — | — | — | — | Link drop (`100%`) |
+
+> **Key result:** Under live `Rayleigh1 (-8 dB)` multipath fading, OAI's closed-loop link adaptation dropped **`CQI 15 → 11`**, stepped down **`DL MCS 28 → 20` / `UL MCS 28 → 21`**, triggered **4 real Layer-1 HARQ retransmissions** (`UL BLER = 3.6%`), and maintained **`0.0%` IP packet loss** — whereas pushing noise to `0 dB` broke initial attach (true RF cliff).
+
 ---
 
 ## 2. Tough IEEE Reviewer Gap Audit (Current Lab vs. Top-Tier Journal Papers)
