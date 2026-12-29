@@ -1,0 +1,65 @@
+# IEEE-Style Research & Journal Gap Assessment — Hybrid 5G Lab
+
+This note benchmarks `hybrid-5g-lab` (`Open5GS 2.8.0` + `UERANSIM 3.3.0` + `OpenAirInterface 2026.w52 RFsimulator`) directly against **published IEEE Transactions / IEEE Access / JSAC 5G testbed paper standards**, documenting what is already **verified live**, what makes a testbed **publication-grade**, and the exact roadmap to push it **100× stronger**.
+
+---
+
+## 1. Current Verified Measurements (All Live, Zero Mock Data)
+
+| Experiment | Metric | Measured Result | Source Artifact |
+| --- | --- | :---: | --- |
+| **UERANSIM 3.3.0 (`NEA2` + `NIA2`)** | `uesimtun0 → UPF` (3 pkts) | `1.89 / 2.18 / 2.60 ms` (`0%` loss) | [production_hardening_audit.txt](production_hardening_audit.txt) |
+| **OAI `2026.w52` RFsim L1 (`NEA2` + `NIA2`)** | `oaitun_ue1 → 8.8.8.8` (4 pkts) | `63.8 / 77.7 / 89.8 ms` (`0%` loss) | [production_hardening_audit.txt](production_hardening_audit.txt) |
+| **OAI RFsim L1 vs. UERANSIM RTT** | `→ UPF 10.46.0.1` (3 pkts) | `10.08 ms` vs `2.10 ms` (`~8 ms` L1 TDD+HARQ overhead) | [multi_ue_load_test.txt](multi_ue_load_test.txt) |
+| **OAI RFsim L1 Durability (~4 min)** | HARQ / BLER / MCS / RSRP | DL `1412/0/0/0`, UL `7558/0/0/0`, **`BLER 0.000`**, `MCS 28`, `-43 dBm` | [multi_ue_load_test.txt](multi_ue_load_test.txt) |
+| **Compute Footprint** | CPU / RAM per container | `AMF`: `0.00% / 56 MiB`, `OAI gNB`: **`190% / 584 MiB`**, `OAI UE`: **`172% / 291 MiB`** | [multi_ue_load_test.txt](multi_ue_load_test.txt) |
+| **20-UE Registration Storm (22 total)** | Attach + PDU time / AMF ΔRAM | **`4.59 s`** (`4.36 UE/s`), **`+1.03 MiB`** (`~53 KiB/UE`) | [multi_ue_load_test.txt](multi_ue_load_test.txt) |
+| **20-UE Concurrent Burst (300 pkts)** | Loss / Avg RTT / Max RTT | **`0.00%` loss**, **`1.58 ms`** avg, **`3.90 ms`** max | [multi_ue_load_test.txt](multi_ue_load_test.txt) |
+
+---
+
+## 2. Tough IEEE Reviewer Gap Audit (Current Lab vs. Top-Tier Journal Papers)
+
+| Criterion | Current Status | IEEE Journal Requirement | Concrete Upgrade |
+| --- | --- | --- | --- |
+| **Statistical Rigor** | Small ping counts (`n=3–5`) | **`N ≥ 200` samples**, empirical **CDF (`p50/p95/p99/p99.9`)**, mean ± **95% CI** | Run `scripts/run_journal_bench.py` (already built!) |
+| **Throughput / Goodput** | ICMP only (64 B) | **DL/UL TCP & UDP goodput (Mbps)** + **packet-size sweep (`64–1360 B`)** | Add `iperf3` server/client container on `h5g_net` + packet-size curve in `run_journal_bench.py` |
+| **Channel Realism** | Ideal RFsim (`SINR 45 dB`, `BLER 0.000`) | **3GPP TR 38.901 TDL-A / TDL-C multipath fading + AWGN + Doppler** | Enable OAI `--rfsimulator.options chanmod` to measure real **`BLER vs. SNR` & `MCS` adaptation** |
+| **Controlled Ablations** | Single combined configs | **Clean A/B ablations**: (a) `NEA0` vs `NEA2`, (b) `UERANSIM` vs `OAI L1`, (c) Local vs **WAN/WireGuard RTT injection (`tc netem`)** | Use `tc qdisc netem delay 15ms 3ms` on Docker bridge to validate `oran-split-sim` predictions **experimentally**! |
+| **Multi-UE Scaling Curve** | Single point (`N=20`) | Curve over **`N = 1, 5, 10, 20, 50` UEs** with linear/nonlinear regression fit | Implemented in `run_journal_bench.py` (`--n-cdf`, scaling sweep) |
+| **Privacy & HA** | `protectionScheme: 0` (SUPI null), single-node core | **SUCI ECIES Profile A/B** + K8s HA (`2+` AMF/SMF/UPF, Mongo replica set) | Add ECIES keypair generator & Helm/K8s overlay |
+| **Over-the-Air Validation** | Virtual-SDR (TCP I/Q) | Physical **USRP B210/N310** + GPSDO + calibrated RSRP/EVM | Same `oai-gnb` binary runs unmodified with `--sa -E` + USRP |
+
+---
+
+## 3. Killer Novel Research Angle (Publishable!)
+
+Combining **all 5 repos in this portfolio** unlocks a genuinely **publishable IEEE Communications Magazine / IEEE Access / GLOBECOM paper**:
+
+> ***"Validating Cloud-5GC Functional Splits End-to-End: Experimental Analysis of Latency, Encryption Overhead, and L1/L2 Coupling on Open5GS + OAI RFsimulator"***
+
+Specifically: inject real WAN delay/jitter (`tc netem` matching `oran-split-sim` profiles: `0.15 ms`, `2 ms`, `12 ms`, `22 ms`, `38 ms`) into **both** the **N2/N3 Cloud-5GC link** and the **F1/RFsim link** — turning the analytical `oran-split-sim` latency-collapse curve into **measured live 5G NR experimental plots**!
+
+---
+
+## 4. Reproduce the Full Journal Benchmark (One Command)
+
+Once Docker Desktop is running with both compose stacks up:
+
+```powershell
+# 1) Start core + UERANSIM + OAI Virtual-SDR
+docker compose up -d
+docker compose -f docker-compose.rfsim.yml up -d
+
+# 2) Run automated IEEE-style benchmark (CDF, packet-size, scaling, L1 time-series)
+python scripts/run_journal_bench.py --n-cdf 200 --n-pkt 60 --docs-dir docs
+```
+
+Outputs: `docs/journal_metrics.json`, `docs/latency_cdf.svg`, `docs/packet_size_latency.svg`, `docs/multi_ue_scaling.svg`, `docs/oai_l1_telemetry.svg`.
+
+---
+
+## 5. Threats to Validity (Honest Self-Critique)
+- **Software-emulated RF channel:** Without `chanmod` fading or USRP hardware, `OAI RFsimulator` produces artificially high SNR (`~45 dB` DL / `~17 dB` UL) and `BLER 0.000`.
+- **Single-host CPU contention:** Running `OAI gNB` (`~1.9` cores) + `OAI UE` (`~1.7` cores) + `Open5GS` on one laptop introduces scheduling jitter not present on dedicated real-time Linux (`PREEMPT_RT`) hosts with CPU pinning.
+- **No external WAN loss/asymmetry:** Loopback Docker bridge RTT does not capture ISP routing asymmetry, NAT timeouts, or real WireGuard MTU fragmentation until `tc netem` or a real VPS is used.
